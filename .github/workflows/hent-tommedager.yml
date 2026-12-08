@@ -1,0 +1,27 @@
+# Henter tømmedagene fra MOVAR hver natt og oppdaterer kalenderfilen.
+name: Hent tømmedager
+on:
+  schedule:
+    - cron: "15 3 * * *"   # hver natt kl. 04.15 norsk vintertid
+  push:
+    paths: ["hent_tommedager.py", ".github/workflows/hent-tommedager.yml"]
+  workflow_dispatch:       # gjør det mulig å trykke «Run workflow» selv
+permissions:
+  contents: write
+jobs:
+  hent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hent tømmedager
+        env:
+          ADRESSE: ${{ secrets.ADRESSE }}
+        run: python3 hent_tommedager.py
+      - name: Lagre hvis noe er endret
+        run: |
+          git config user.name "tommekalender-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tommekalender.ics tommedager.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Oppdaterte tømmedager"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
