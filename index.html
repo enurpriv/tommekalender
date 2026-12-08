@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tømmekalender</title>
+<style>
+  :root { --bg:#f4f2ee; --kort:#fff; --tekst:#1d1d1f; --tekst2:#66625c; --linje:#e2ded7; --aksent:#2f7a4f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141518; --kort:#1e1f23; --tekst:#efede9; --tekst2:#a29d95; --linje:#2f3035; --aksent:#5cbf86; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tekst); font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:32px 16px 48px; }
+  h1 { font-size:2rem; margin:0 0 4px; }
+  h2 { font-size:1.2rem; margin:28px 0 10px; }
+  .ingress, .liten { color:var(--tekst2); }
+  .liten { font-size:.9rem; }
+  .kort { background:var(--kort); border:1px solid var(--linje); border-radius:16px; padding:6px 18px; }
+  .dag { display:flex; gap:14px; padding:12px 0; border-top:1px solid var(--linje); }
+  .dag:first-child { border-top:0; }
+  .dato { min-width:7.5em; font-weight:600; }
+  .neste .dato { color:var(--aksent); }
+  .lenke { display:flex; gap:8px; }
+  .lenke input { flex:1; font:inherit; font-size:.9rem; padding:8px 10px; border-radius:10px;
+                 border:1px solid var(--linje); background:var(--kort); color:var(--tekst); }
+  button { font:inherit; padding:8px 14px; border-radius:10px; border:0; background:var(--aksent); color:#fff; cursor:pointer; }
+  ol { padding-left:1.3em; } li { margin:4px 0; }
+  a { color:var(--aksent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🗑️ Tømmekalender</h1>
+  <p class="ingress">Når MOVAR henter avfallet hjemme. Oppdateres automatisk hver natt.</p>
+
+  <h2>Neste tømminger</h2>
+  <div class="kort" id="liste"><p class="liten">Henter datoer …</p></div>
+
+  <h2>Legg inn i Google Kalender</h2>
+  <div class="lenke">
+    <input id="url" readonly aria-label="Kalenderlenke">
+    <button id="kopier">Kopier</button>
+  </div>
+  <ol>
+    <li>Åpn <a href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" target="_blank">Google Kalender, «Fra URL»</a> på en PC.</li>
+    <li>Lim inn lenken over og trykk «Legg til kalender».</li>
+    <li>Kalenderen «Tømmedager» dukker opp på telefonen også.</li>
+  </ol>
+  <p class="liten">Google sjekker lenken selv, vanligvis en gang i døgnet. Flytter MOVAR en dag,
+     forsvinner den gamle datoen og den nye kommer inn uten at du gjør noe.</p>
+
+  <p class="liten" id="oppdatert"></p>
+  <p class="liten"><a href="https://enurpriv.github.io">← Alle programmer</a></p>
+</main>
+<script>
+  // Lenken til kalenderfila ligger i samme mappe som denne siden.
+  const url = new URL("tommekalender.ics", location.href).href;
+  document.getElementById("url").value = url;
+  document.getElementById("kopier").onclick = async () => {
+    await navigator.clipboard.writeText(url);
+    document.getElementById("kopier").textContent = "Kopiert!";
+  };
+
+  // Viser datoene fra tommedager.json, fra i dag og fremover.
+  const fmt = new Intl.DateTimeFormat("no", { weekday: "long", day: "numeric", month: "long" });
+  fetch("tommedager.json", { cache: "no-store" })
+    .then(r => r.json())
+    .then(({ dager }) => {
+      const iDag = new Date().toLocaleDateString("sv");  // gir formatet ÅÅÅÅ-MM-DD
+      const kommende = Object.entries(dager).filter(([d]) => d >= iDag);
+      const liste = document.getElementById("liste");
+      if (!kommende.length) { liste.innerHTML = "<p class='liten'>Ingen kommende datoer funnet.</p>"; return; }
+      liste.innerHTML = kommende.map(([d, typer], i) => {
+        const tekst = fmt.format(new Date(d + "T12:00"));
+        return `<div class="dag${i === 0 ? " neste" : ""}"><span class="dato">${tekst[0].toUpperCase() + tekst.slice(1)}</span><span>${typer.join(", ")}</span></div>`;
+      }).join("");
+    })
+    .catch(() => { document.getElementById("liste").innerHTML = "<p class='liten'>Fant ingen datoer ennå. De kommer etter første nattlige kjøring.</p>"; });
+</script>
+</body>
+</html>
