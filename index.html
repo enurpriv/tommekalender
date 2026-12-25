@@ -52,7 +52,6 @@
 </head>
 <body>
 <main>
-  <p class="liten" style="margin:0 0 6px"><a href="/">← Alle programmer</a></p>
   <header>
     <h1>🗑️ Tømmekalender</h1>
     <button class="hjelpknapp" id="hjelpKnapp" aria-label="Hjelp og informasjon" title="Hjelp og informasjon">?</button>
@@ -144,11 +143,11 @@
     <h3>Feil dag eller manglende type</h3>
     <p>Datoene kommer rett fra MOVAR. Ser noe feil ut, sjekk MOVARs egen hentekalender.</p>
   </div>
-  <p class="sig" id="signatur">Et Enur-program · versjon 1.0</p>
+  <p class="sig" id="signatur">Et Enur-program · versjon 1.1</p>
 </dialog>
 
 <script>
-  const VERSJON = "1.0";
+  const VERSJON = "1.1";
 
   // Lenken til kalenderfila ligger i samme mappe som denne siden.
   const url = new URL("tommekalender.ics", location.href).href;
