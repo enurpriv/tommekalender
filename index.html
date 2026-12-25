@@ -11,27 +11,52 @@
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--tekst); font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:640px; margin:0 auto; padding:32px 16px 48px; }
-  h1 { font-size:2rem; margin:0 0 4px; }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+  header { display:flex; align-items:center; gap:12px; }
+  h1 { font-size:2rem; margin:0; }
   h2 { font-size:1.2rem; margin:28px 0 10px; }
   .ingress, .liten { color:var(--tekst2); }
+  .ingress { margin:4px 0 0; }
   .liten { font-size:.9rem; }
   .kort { background:var(--kort); border:1px solid var(--linje); border-radius:16px; padding:6px 18px; }
   .dag { display:flex; gap:14px; padding:12px 0; border-top:1px solid var(--linje); }
   .dag:first-child { border-top:0; }
-  .dato { min-width:7.5em; font-weight:600; }
+  .dato { flex:0 0 9.5em; font-weight:600; }
   .neste .dato { color:var(--aksent); }
   .lenke { display:flex; gap:8px; }
-  .lenke input { flex:1; font:inherit; font-size:.9rem; padding:8px 10px; border-radius:10px;
+  .lenke input { flex:1; min-width:0; font:inherit; font-size:.9rem; padding:8px 10px; border-radius:10px;
                  border:1px solid var(--linje); background:var(--kort); color:var(--tekst); }
-  button { font:inherit; padding:8px 14px; border-radius:10px; border:0; background:var(--aksent); color:#fff; cursor:pointer; }
+  .knapp { font:inherit; padding:8px 14px; border-radius:10px; border:0; background:var(--aksent); color:#fff; cursor:pointer; }
   ol { padding-left:1.3em; } li { margin:4px 0; }
   a { color:var(--aksent); }
+
+  /* Gul «?» og hjelpevinduet */
+  .hjelpknapp { margin-left:auto; flex:none; width:44px; height:44px; border-radius:50%; border:0; background:#f2b632; color:#2a2118;
+                font:700 26px/1 system-ui,sans-serif; cursor:pointer; box-shadow:inset -3px -4px 6px rgba(0,0,0,.2), 0 3px 6px rgba(0,0,0,.25); }
+  dialog#hjelp { border:0; border-radius:18px; padding:0; max-width:min(94vw,600px); width:100%; background:var(--kort); color:var(--tekst);
+                 box-shadow:0 20px 60px rgba(0,0,0,.45); }
+  dialog#hjelp::backdrop { background:rgba(10,15,20,.6); }
+  .dh { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 18px 0; }
+  .dh h2 { font-size:1.4rem; margin:0; }
+  .x { width:44px; height:44px; border-radius:50%; border:2px solid var(--linje); background:transparent; color:var(--tekst); font-size:1.2rem; cursor:pointer; flex:none; }
+  .hfaner { display:flex; gap:6px; padding:12px 18px 0; overflow-x:auto; }
+  .hfaner button { flex:none; min-height:38px; padding:0 14px; border-radius:999px; border:1px solid var(--linje); background:transparent; color:var(--tekst);
+                   font:600 .9rem system-ui,sans-serif; cursor:pointer; }
+  .hfaner button[aria-selected=true] { background:var(--aksent); border-color:var(--aksent); color:#fff; }
+  .tp { padding:6px 18px 18px; max-height:min(62vh,560px); overflow-y:auto; }
+  .tp h3 { font-size:1.02rem; margin:16px 0 4px; }
+  .tp p, .tp li { margin:0 0 8px; }
+  .tp ul, .tp ol { padding-left:20px; margin:0 0 8px; }
+  .sig { margin:0; padding:10px 18px 16px; border-top:1px solid var(--linje); text-align:right; font-weight:600; font-size:.9rem; color:var(--tekst2); }
 </style>
 </head>
 <body>
 <main>
-  <h1>🗑️ Tømmekalender</h1>
+  <p class="liten" style="margin:0 0 6px"><a href="/">← Alle programmer</a></p>
+  <header>
+    <h1>🗑️ Tømmekalender</h1>
+    <button class="hjelpknapp" id="hjelpKnapp" aria-label="Hjelp og informasjon" title="Hjelp og informasjon">?</button>
+  </header>
   <p class="ingress">Når MOVAR henter avfallet hjemme. Oppdateres automatisk hver natt.</p>
 
   <h2>Neste tømminger</h2>
@@ -40,20 +65,91 @@
   <h2>Legg inn i Google Kalender</h2>
   <div class="lenke">
     <input id="url" readonly aria-label="Kalenderlenke">
-    <button id="kopier">Kopier</button>
+    <button class="knapp" id="kopier">Kopier</button>
   </div>
   <ol>
-    <li>Åpn <a href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" target="_blank">Google Kalender, «Fra URL»</a> på en PC.</li>
+    <li>Åpne <a href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" target="_blank" rel="noopener">Google Kalender, «Fra URL»</a> på en PC.</li>
     <li>Lim inn lenken over og trykk «Legg til kalender».</li>
-    <li>Kalenderen «Tømmedager» dukker opp på telefonen også.</li>
+    <li>Slå på kalenderen «Tømmedager» på mobilen også. Trykk «?» oppe til høyre for å se hvordan.</li>
   </ol>
   <p class="liten">Google sjekker lenken selv, vanligvis en gang i døgnet. Flytter MOVAR en dag,
      forsvinner den gamle datoen og den nye kommer inn uten at du gjør noe.</p>
 
-  <p class="liten" id="oppdatert"></p>
-  <p class="liten"><a href="https://enurpriv.github.io">← Alle programmer</a></p>
+  <p class="liten" id="versjon"></p>
 </main>
+
+<dialog id="hjelp" aria-labelledby="hjelpTittel">
+  <div class="dh"><h2 id="hjelpTittel">Om Tømmekalender</h2><button class="x" id="hjelpLukk" aria-label="Lukk">✕</button></div>
+  <div class="hfaner" role="tablist">
+    <button role="tab" data-t="start" aria-selected="true">Kom i gang</button>
+    <button role="tab" data-t="kalender">Legg inn i kalenderen</button>
+    <button role="tab" data-t="virker">Slik virker det</button>
+    <button role="tab" data-t="tips">Tips og vanlige feil</button>
+  </div>
+
+  <div class="tp" data-p="start">
+    <h3>Hva programmet gjør</h3>
+    <p>Tømmekalender viser når MOVAR henter avfallet hjemme, og legger datoene i en egen kalender, «Tømmedager», i Google Kalender.</p>
+    <p>Du legger inn lenken én gang. Etter det oppdaterer kalenderen seg selv, også når MOVAR flytter en hentedag.</p>
+    <h3>Det du ser på siden</h3>
+    <ul>
+      <li><b>Neste tømminger:</b> de kommende hentedagene, med avfallstypene som hentes hver dag. Den nærmeste dagen er uthevet i grønt.</li>
+      <li><b>Legg inn i Google Kalender:</b> lenken til kalenderen, med en Kopier-knapp.</li>
+      <li><b>Nederst:</b> versjonen av programmet og når datoene sist ble hentet fra MOVAR.</li>
+    </ul>
+  </div>
+
+  <div class="tp" data-p="kalender" hidden>
+    <h3>På PC (gjøres én gang)</h3>
+    <ol>
+      <li>Trykk «Kopier» ved lenken på siden.</li>
+      <li>Åpne Google Kalender og gå til «Andre kalendere», trykk «+» og velg «Fra URL». Lenken på siden går rett dit.</li>
+      <li>Lim inn lenken og trykk «Legg til kalender».</li>
+    </ol>
+    <h3>På mobilen</h3>
+    <p>Kalenderen følger Google-kontoen, men på mobilen er en ny kalender ofte skjult til du slår den på.</p>
+    <ul>
+      <li><b>Android (Google Kalender-appen):</b> ☰ → ⚙️ Innstillinger → «Tømmedager» → slå på «Synkroniser». Står den ikke der, trykk «Vis flere» under kontoen.</li>
+      <li><b>iPhone med Google Kalender-appen:</b> ☰ → sett hake ved «Tømmedager».</li>
+      <li><b>iPhone med Apples Kalender:</b> åpne calendar.google.com/calendar/syncselect i Safari, sett hake ved «Tømmedager» og trykk «Lagre».</li>
+    </ul>
+    <h3>Endre farge</h3>
+    <p>Fargen velger du i Google Kalender. På PC holder du musa over «Tømmedager», trykker ⋮ og velger farge. På mobilen: ☰ → ⚙️ Innstillinger → «Tømmedager» → «Farge». Alle tømmedagene får samme farge.</p>
+  </div>
+
+  <div class="tp" data-p="virker" hidden>
+    <h3>Hver natt</h3>
+    <p>Kl. 04.15 henter programmet de nyeste hentedagene fra MOVAR (via Min Renovasjon, som MOVAR bruker) og lager kalenderfila på nytt.</p>
+    <h3>Når MOVAR flytter en dag</h3>
+    <p>Alt fra i dag og fremover byttes ut hver natt. En flyttet dag forsvinner derfor fra kalenderen, og den nye kommer inn. Du får ingen dobbeltføringer.</p>
+    <h3>Hvor langt frem</h3>
+    <p>MOVAR oppgir bare de neste par tømmingene for hver avfallstype, så kalenderen viser omtrent en måned frem. Nye datoer kommer til etter hvert som tiden går.</p>
+    <h3>Passerte dager</h3>
+    <p>Tømminger som har vært, blir liggende i kalenderen i 60 dager før de forsvinner.</p>
+    <h3>Én hendelse per dag</h3>
+    <p>Hentes flere typer samme dag, står de i samme hendelse, for eksempel «🗑️ Restavfall, Matavfall». Hendelsen varer hele dagen og gjør deg ikke opptatt.</p>
+    <h3>Adressen</h3>
+    <p>Adressen ligger lagret som en hemmelighet og står ikke i noen fil. Kalenderen viser bare datoer og avfallstyper.</p>
+  </div>
+
+  <div class="tp" data-p="tips" hidden>
+    <h3>Endringen vises ikke med en gang</h3>
+    <p>Google bestemmer selv hvor ofte en kalender fra lenke oppdateres, vanligvis en gang i døgnet. Første gang kan det ta noen timer.</p>
+    <h3>Kalenderen vises på PC, men ikke på mobilen</h3>
+    <p>Slå den på i mobilappen. Se fanen «Legg inn i kalenderen».</p>
+    <h3>Når ble datoene hentet?</h3>
+    <p>Se nederst på siden eller nederst i dette vinduet. Er tidspunktet mer enn et døgn gammelt, har nattens henting stoppet.</p>
+    <h3>Varsel før tømming</h3>
+    <p>Google gir som regel ikke varsler for kalendere som er lagt inn fra lenke. Vil du ha påminnelse, kan du legge inn et eget varsel i en av dine egne kalendere.</p>
+    <h3>Feil dag eller manglende type</h3>
+    <p>Datoene kommer rett fra MOVAR. Ser noe feil ut, sjekk MOVARs egen hentekalender.</p>
+  </div>
+  <p class="sig" id="signatur">Et Enur-program · versjon 1.0</p>
+</dialog>
+
 <script>
+  const VERSJON = "1.0";
+
   // Lenken til kalenderfila ligger i samme mappe som denne siden.
   const url = new URL("tommekalender.ics", location.href).href;
   document.getElementById("url").value = url;
@@ -62,11 +158,24 @@
     document.getElementById("kopier").textContent = "Kopiert!";
   };
 
+  // Versjon og tidspunkt for siste henting, nederst på siden og i hjelpevinduet.
+  function visVersjon(hentet) {
+    let tekst = `Versjon ${VERSJON}`;
+    if (hentet) {
+      const t = new Date(hentet);
+      tekst += ` · Datoer hentet ${t.toLocaleDateString("nb-NO", { day: "numeric", month: "short" })} kl. ${t.toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+    document.getElementById("versjon").textContent = tekst;
+    document.getElementById("signatur").textContent = "Et Enur-program · " + tekst.replace("Versjon", "versjon");
+  }
+  visVersjon(null);
+
   // Viser datoene fra tommedager.json, fra i dag og fremover.
   const fmt = new Intl.DateTimeFormat("no", { weekday: "long", day: "numeric", month: "long" });
   fetch("tommedager.json", { cache: "no-store" })
     .then(r => r.json())
-    .then(({ dager }) => {
+    .then(({ hentet, dager }) => {
+      visVersjon(hentet);
       const iDag = new Date().toLocaleDateString("sv");  // gir formatet ÅÅÅÅ-MM-DD
       const kommende = Object.entries(dager).filter(([d]) => d >= iDag);
       const liste = document.getElementById("liste");
@@ -77,6 +186,17 @@
       }).join("");
     })
     .catch(() => { document.getElementById("liste").innerHTML = "<p class='liten'>Fant ingen datoer ennå. De kommer etter første nattlige kjøring.</p>"; });
+
+  // Hjelpevinduet
+  const hjelp = document.getElementById("hjelp");
+  document.getElementById("hjelpKnapp").onclick = () => hjelp.showModal();
+  document.getElementById("hjelpLukk").onclick = () => hjelp.close();
+  hjelp.addEventListener("click", e => { if (e.target === hjelp) hjelp.close(); });
+  document.querySelector(".hfaner").addEventListener("click", e => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    hjelp.querySelectorAll(".hfaner button").forEach(x => x.setAttribute("aria-selected", x === b));
+    hjelp.querySelectorAll(".tp").forEach(p => p.hidden = p.dataset.p !== b.dataset.t);
+  });
 </script>
 </body>
 </html>

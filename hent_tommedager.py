@@ -5,10 +5,11 @@ Den skrives aldri til noen fil, så den vises ikke på nettet.
 
 Resultat:
   tommekalender.ics  – kalenderfil som Google Kalender abonnerer på
-  tommedager.json    – de samme datoene, for nettsiden
+  tommedager.json    – de samme datoene og tidspunktet de ble hentet, for nettsiden
 """
 import hashlib, json, os, sys, urllib.parse, urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 # Min Renovasjon (Norkart) er tjenesten MOVAR-kommunene bruker for hentekalenderen.
 MIN_RENOVASJON = "https://norkartrenovasjon.azurewebsites.net/proxyserver.ashx?server="
@@ -50,7 +51,7 @@ def hent_tommedager(adr):
 
 
 def lag_ics(dager):
-    linjer = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//enurpriv//tommekalender//NO",
+    linjer = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Enur//Tommekalender//NO",
               "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Tømmedager",
               "X-WR-TIMEZONE:Europe/Oslo", "REFRESH-INTERVAL;VALUE=DURATION:PT12H",
               "X-PUBLISHED-TTL:PT12H"]
@@ -61,7 +62,7 @@ def lag_ics(dager):
         # Fast ID per dag og innhold: endres noe, blir den gamle hendelsen borte og en ny kommer.
         merke = hashlib.sha1(tittel.encode()).hexdigest()[:8]
         linjer += ["BEGIN:VEVENT",
-                   f"UID:{d}-{merke}@tommekalender.enurpriv.github.io",
+                   f"UID:{d}-{merke}@tommekalender.enur",
                    f"DTSTAMP:{d}T000000Z",
                    f"DTSTART;VALUE=DATE:{d}", f"DTEND;VALUE=DATE:{neste}",
                    "SUMMARY:" + tittel,
@@ -92,7 +93,8 @@ def main():
     with open("tommekalender.ics", "w", encoding="utf-8", newline="") as f:
         f.write(lag_ics(dager))
     with open("tommedager.json", "w", encoding="utf-8") as f:
-        json.dump({"dager": dict(sorted(dager.items()))}, f, ensure_ascii=False, indent=1)
+        hentet = datetime.now(ZoneInfo("Europe/Oslo")).isoformat(timespec="minutes")
+        json.dump({"hentet": hentet, "dager": dict(sorted(dager.items()))}, f, ensure_ascii=False, indent=1)
     print(f"{len(dager)} tømmedager skrevet.")
 
 
