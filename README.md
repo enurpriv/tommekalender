@@ -32,6 +32,8 @@ skrevet som «Gate 1, Kommune». Den står ikke i noen fil og vises ikke på net
 | `tommedager.json` | Datoene for nettsiden (lages automatisk) |
 
 ## Versjon
+1.1 (25.12.2026): lenken «Alle programmer» er fjernet fra siden.
+
 1.0 (25.12.2026): versjonsnummer, hentetidspunkt, gul «?»-hjelp med signatur «Et Enur-program», og ingen spor av GitHub eller navn i selve programmet.
 
 ## Deling
