@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tømmekalender</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Tømming">
+<meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
 <style>
   :root { --bg:#f4f2ee; --kort:#fff; --tekst:#1d1d1f; --tekst2:#66625c; --linje:#e2ded7; --aksent:#2f7a4f; }
   @media (prefers-color-scheme: dark) {
@@ -23,6 +29,7 @@
   .dag:first-child { border-top:0; }
   .dato { flex:0 0 9.5em; font-weight:600; }
   .neste .dato { color:var(--aksent); }
+  .utenNett { margin:0 0 10px; padding:8px 14px; border-radius:12px; background:#f2b632; color:#2a2118; font-size:.95rem; }
   .lenke { display:flex; gap:8px; }
   .lenke input { flex:1; min-width:0; font:inherit; font-size:.9rem; padding:8px 10px; border-radius:10px;
                  border:1px solid var(--linje); background:var(--kort); color:var(--tekst); }
@@ -59,6 +66,7 @@
   <p class="ingress">Når MOVAR henter avfallet hjemme. Oppdateres automatisk hver natt.</p>
 
   <h2>Neste tømminger</h2>
+  <p class="utenNett" id="utenNett" role="status" hidden></p>
   <div class="kort" id="liste"><p class="liten">Henter datoer …</p></div>
 
   <h2>Legg inn i Google Kalender</h2>
@@ -82,6 +90,7 @@
   <div class="hfaner" role="tablist">
     <button role="tab" data-t="start" aria-selected="true">Kom i gang</button>
     <button role="tab" data-t="kalender">Legg inn i kalenderen</button>
+    <button role="tab" data-t="app">Som app på telefonen</button>
     <button role="tab" data-t="virker">Slik virker det</button>
     <button role="tab" data-t="tips">Tips og vanlige feil</button>
   </div>
@@ -116,6 +125,26 @@
     <p>Fargen velger du i Google Kalender. På PC holder du musa over «Tømmedager», trykker ⋮ og velger farge. På mobilen: ☰ → ⚙️ Innstillinger → «Tømmedager» → «Farge». Alle tømmedagene får samme farge.</p>
   </div>
 
+  <div class="tp" data-p="app" hidden>
+    <p>Legg Tømmekalender på telefonen, så får den eget ikon og åpnes i eget vindu.</p>
+    <h3>Android (Chrome)</h3>
+    <ol>
+      <li>Åpne denne siden i Chrome på telefonen.</li>
+      <li>Trykk ⋮ øverst til høyre.</li>
+      <li>Velg «Legg til på startsiden» eller «Installer app», og bekreft.</li>
+    </ol>
+    <h3>iPhone og iPad (Safari)</h3>
+    <ol>
+      <li>Åpne denne siden i Safari.</li>
+      <li>Trykk på Del-knappen (firkant med pil opp). Ser du den ikke, trykk først på de tre prikkene ved adressefeltet.</li>
+      <li>Velg «Legg til på Hjem-skjerm», og trykk «Legg til».</li>
+    </ol>
+    <h3>Ferske datoer</h3>
+    <p>Appen henter datoene på nytt hver gang du åpner den eller går tilbake til den.</p>
+    <h3>Uten nett</h3>
+    <p>Da vises datoene som ble hentet sist, med en gul stripe som sier fra.</p>
+  </div>
+
   <div class="tp" data-p="virker" hidden>
     <h3>Hver natt</h3>
     <p>Kl. 04.15 henter programmet de nyeste hentedagene fra MOVAR (via Min Renovasjon, som MOVAR bruker) og lager kalenderfila på nytt.</p>
@@ -143,11 +172,11 @@
     <h3>Feil dag eller manglende type</h3>
     <p>Datoene kommer rett fra MOVAR. Ser noe feil ut, sjekk MOVARs egen hentekalender.</p>
   </div>
-  <p class="sig" id="signatur">Et Enur-program · versjon 1.1</p>
+  <p class="sig" id="signatur">Et Enur-program · versjon 1.2</p>
 </dialog>
 
 <script>
-  const VERSJON = "1.1";
+  const VERSJON = "1.2";
 
   // Lenken til kalenderfila ligger i samme mappe som denne siden.
   const url = new URL("tommekalender.ics", location.href).href;
@@ -171,20 +200,38 @@
 
   // Viser datoene fra tommedager.json, fra i dag og fremover.
   const fmt = new Intl.DateTimeFormat("no", { weekday: "long", day: "numeric", month: "long" });
-  fetch("tommedager.json", { cache: "no-store" })
-    .then(r => r.json())
-    .then(({ hentet, dager }) => {
+  const liste = document.getElementById("liste"), utenNett = document.getElementById("utenNett");
+  async function visDatoer() {
+    try {
+      const svar = await fetch("tommedager.json", { cache: "no-store" });
+      if (!svar.ok) throw new Error(svar.status);
+      const { hentet, dager } = await svar.json();
       visVersjon(hentet);
+      // Uten nett får vi den lagrede kopien (se sw.js). Da sier siden fra.
+      utenNett.hidden = !svar.headers.has("X-Lagret-Kopi");
+      utenNett.textContent = "Får ikke kontakt med nettet. Viser datoene som ble hentet sist.";
       const iDag = new Date().toLocaleDateString("sv");  // gir formatet ÅÅÅÅ-MM-DD
       const kommende = Object.entries(dager).filter(([d]) => d >= iDag);
-      const liste = document.getElementById("liste");
       if (!kommende.length) { liste.innerHTML = "<p class='liten'>Ingen kommende datoer funnet.</p>"; return; }
       liste.innerHTML = kommende.map(([d, typer], i) => {
         const tekst = fmt.format(new Date(d + "T12:00"));
         return `<div class="dag${i === 0 ? " neste" : ""}"><span class="dato">${tekst[0].toUpperCase() + tekst.slice(1)}</span><span>${typer.join(", ")}</span></div>`;
       }).join("");
-    })
-    .catch(() => { document.getElementById("liste").innerHTML = "<p class='liten'>Fant ingen datoer ennå. De kommer etter første nattlige kjøring.</p>"; });
+    } catch {
+      // Står det alt datoer på skjermen, blir de stående, men siden sier fra.
+      if (liste.querySelector(".dag")) {
+        utenNett.textContent = "Fikk ikke hentet nye datoer. Viser datoene som ble hentet sist.";
+        utenNett.hidden = false;
+      } else liste.innerHTML = "<p class='liten'>Fikk ikke hentet datoene. Sjekk nettet og prøv igjen.</p>";
+    }
+  }
+  visDatoer();
+  // En app kan ligge åpen i dagevis. Hent på nytt når den tas fram igjen, og når nettet kommer tilbake.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) visDatoer(); });
+  addEventListener("online", visDatoer);
+
+  // Gjør siden installerbar som app og lar den åpnes uten nett.
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
   // Hjelpevinduet
   const hjelp = document.getElementById("hjelp");
