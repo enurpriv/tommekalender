@@ -39,6 +39,8 @@ skrevet som «Gate 1, Kommune». Den står ikke i noen fil og vises ikke på net
 | `tommedager.json` | Datoene for nettsiden (lages automatisk) |
 
 ## Versjon
+1.3 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.
+
 1.2 (30.12.2026): kan installeres som app på telefonen, med eget ikon. Henter datoene på nytt når appen tas fram, og virker uten nett.
 
 1.1 (25.12.2026): lenken «Alle programmer» er fjernet fra siden.
