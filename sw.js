@@ -1,6 +1,6 @@
 // Tjenestearbeider: gjør at Tømmekalender kan installeres som app og åpnes uten internett.
 // Den spør ALLTID nettet først, slik at datoene er ferske. Den lagrede kopien brukes bare når nettet mangler.
-const LAGER = "tommekalender-v1";
+const LAGER = "tommekalender-v2";
 const FILER = ["./", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png", "tommedager.json"];
 
 self.addEventListener("install", e => {
